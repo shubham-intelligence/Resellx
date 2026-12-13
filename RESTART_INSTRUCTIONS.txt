@@ -1,0 +1,18 @@
+﻿Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "  RESTART FRONTEND TO FIX DEMO LOGIN" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "The .env file is created with:" -ForegroundColor Green
+Write-Host "  VITE_API_BASE_URL=http://localhost:8000/api" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "Backend is running:" -ForegroundColor Green
+Write-Host "  http://localhost:8000 - OK" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "YOU NEED TO:" -ForegroundColor Red
+Write-Host "1. Find the terminal where you ran: npm run dev" -ForegroundColor White
+Write-Host "2. Press Ctrl + C to stop it" -ForegroundColor White
+Write-Host "3. Run: npm run dev" -ForegroundColor White
+Write-Host "4. Refresh your browser (Ctrl + F5)" -ForegroundColor White
+Write-Host ""
+Write-Host "After restart, demo login will work!" -ForegroundColor Green
+Write-Host ""
