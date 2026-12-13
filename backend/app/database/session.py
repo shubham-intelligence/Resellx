@@ -4,7 +4,12 @@ from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 from app.core.config import settings
 
+# Railway provides DATABASE_URL with postgres:// prefix
+# SQLAlchemy 1.4+ requires postgresql:// prefix
 _db_url = settings.DATABASE_URL
+if _db_url.startswith("postgres://"):
+    _db_url = _db_url.replace("postgres://", "postgresql://", 1)
+
 _is_sqlite = _db_url.startswith("sqlite")
 
 engine_kwargs = {"pool_pre_ping": True}
