@@ -1,19 +1,14 @@
-import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import time
 
 from sqlalchemy.orm import Session
 
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
-from ai_engine.sample_data import SEED_SELLERS  # noqa: E402
-from ai_engine.smart_pricing import SmartPriceInput, calculate_smart_price  # noqa: E402
-from app.core.config import settings  # noqa: E402
-from app.core.security import hash_password  # noqa: E402
-from app.models.models import (  # noqa: E402
+from ai_engine.sample_data import SEED_SELLERS
+from ai_engine.smart_pricing import SmartPriceInput, calculate_smart_price
+from app.core.config import settings
+from app.core.security import hash_password
+from app.models.models import (
     Business,
     Inventory,
     Order,
@@ -23,8 +18,8 @@ from app.models.models import (  # noqa: E402
     Review,
     User,
 )
-from app.services.ai_service import compute_and_store_matches_for_product  # noqa: E402
-from app.services.validation import FOOD_CATEGORIES, calculate_discount_percent  # noqa: E402
+from app.services.ai_service import compute_and_store_matches_for_product
+from app.services.validation import FOOD_CATEGORIES, calculate_discount_percent
 
 
 INITIAL_RANCHI_PRODUCTS = [

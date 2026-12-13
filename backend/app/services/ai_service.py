@@ -1,22 +1,15 @@
-import sys
-from pathlib import Path
 from typing import List
 
 from sqlalchemy.orm import Session
 
-# Ensure repository root is importable so ai_engine package resolves cleanly
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
-
-from ai_engine.buyer_matching import (  # noqa: E402
+from ai_engine.buyer_matching import (
     CandidateBuyerProfile,
     match_buyers_for_product,
 )
-from ai_engine.sample_data import DEMO_BUYER_PROFILES  # noqa: E402
-from ai_engine.smart_pricing import SmartPriceInput, calculate_smart_price  # noqa: E402
-from app.models.models import Match, Order, Product, User  # noqa: E402
-from app.schemas.schemas import AIPriceRequest, AIPriceResponse, MatchResultOut  # noqa: E402
+from ai_engine.sample_data import DEMO_BUYER_PROFILES
+from ai_engine.smart_pricing import SmartPriceInput, calculate_smart_price
+from app.models.models import Match, Order, Product, User
+from app.schemas.schemas import AIPriceRequest, AIPriceResponse, MatchResultOut
 
 
 def compute_ai_price(req: AIPriceRequest) -> AIPriceResponse:
