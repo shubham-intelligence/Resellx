@@ -8,10 +8,58 @@ const TOKEN_KEY = 'resellx_jwt_token_v1';
 const SESSION_KEY = 'resellx_ranchi_session_v1';
 const PREFS_KEY = 'resellx_ranchi_prefs_v1';
 const OFFLINE_MODE_KEY = 'resellx_offline_mode';
+const OFFLINE_CART_KEY = 'resellx_offline_cart';
 
 // Helper to check if we're in offline mode
 function isOfflineMode(): boolean {
   return localStorage.getItem(OFFLINE_MODE_KEY) === 'true';
+}
+
+// Offline cart helpers
+function getOfflineCart(): CartItemView[] {
+  try {
+    const stored = localStorage.getItem(OFFLINE_CART_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOfflineCart(items: CartItemView[]): void {
+  localStorage.setItem(OFFLINE_CART_KEY, JSON.stringify(items));
+}
+
+function addToOfflineCart(productId: string, quantity: number): CartState {
+  const products = MOCK_PRODUCTS;
+  const product = products.find(p => p.id === productId);
+  if (!product) {
+    return { items: getOfflineCart(), totalItems: 0, totalAmount: 0 };
+  }
+
+  const cart = getOfflineCart();
+  const existingIndex = cart.findIndex(item => item.productId === productId);
+
+  if (existingIndex >= 0) {
+    cart[existingIndex].quantity += quantity;
+    cart[existingIndex].subtotal = cart[existingIndex].quantity * cart[existingIndex].unitPrice;
+  } else {
+    cart.push({
+      id: Date.now(),
+      productId: product.id,
+      productTitle: product.titleEn,
+      unitPrice: product.sellingPrice,
+      quantity: quantity,
+      subtotal: product.sellingPrice * quantity,
+      imageUrl: product.imageUrl || '',
+      locality: product.locality,
+    });
+  }
+
+  saveOfflineCart(cart);
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalAmount = cart.reduce((sum, item) => sum + item.subtotal, 0);
+  
+  return { items: cart, totalItems, totalAmount };
 }
 
 export type UserRole = 'buyer' | 'seller' | 'admin';
@@ -619,20 +667,27 @@ export const backendApi = {
   // Cart & Wishlist
   async getCart() {
     if (isOfflineMode()) {
-      return Promise.resolve({ items: [], totalItems: 0, totalAmount: 0 });
+      const cart = getOfflineCart();
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalAmount = cart.reduce((sum, item) => sum + item.subtotal, 0);
+      console.log('[OFFLINE] Returning offline cart:', cart.length, 'items');
+      return Promise.resolve({ items: cart, totalItems, totalAmount });
     }
     try {
       return await request<CartState>('/cart');
     } catch (error) {
-      console.log('[OFFLINE] Cart unavailable, returning empty cart');
-      return { items: [], totalItems: 0, totalAmount: 0 };
+      console.log('[OFFLINE] Cart unavailable, returning offline cart');
+      const cart = getOfflineCart();
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalAmount = cart.reduce((sum, item) => sum + item.subtotal, 0);
+      return { items: cart, totalItems, totalAmount };
     }
   },
 
   async addToCart(productId: string, quantity = 1) {
     if (isOfflineMode()) {
-      console.log('[OFFLINE] Add to cart - offline mode active, showing success message');
-      return Promise.resolve({ items: [], totalItems: 0, totalAmount: 0 });
+      console.log('[OFFLINE] Adding to offline cart:', productId, 'x', quantity);
+      return Promise.resolve(addToOfflineCart(productId, quantity));
     }
     try {
       return await request<CartState>('/cart/items', {
@@ -640,8 +695,8 @@ export const backendApi = {
         body: JSON.stringify({ productId, quantity }),
       });
     } catch (error) {
-      console.log('[OFFLINE] Cart unavailable, simulating add to cart');
-      return { items: [], totalItems: 0, totalAmount: 0 };
+      console.log('[OFFLINE] Cart unavailable, adding to offline cart');
+      return addToOfflineCart(productId, quantity);
     }
   },
 
@@ -653,7 +708,18 @@ export const backendApi = {
   },
 
   async clearCart() {
-    return request<CartState>('/cart', { method: 'DELETE' });
+    if (isOfflineMode()) {
+      console.log('[OFFLINE] Clearing offline cart');
+      saveOfflineCart([]);
+      return Promise.resolve({ items: [], totalItems: 0, totalAmount: 0 });
+    }
+    try {
+      return await request<CartState>('/cart', { method: 'DELETE' });
+    } catch (error) {
+      console.log('[OFFLINE] Clearing offline cart (backend unavailable)');
+      saveOfflineCart([]);
+      return { items: [], totalItems: 0, totalAmount: 0 };
+    }
   },
 
   async getWishlist() {
@@ -901,6 +967,9 @@ export const backendApi = {
     URL.revokeObjectURL(url);
   },
 };
+
+
+
 
 
 
