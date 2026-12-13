@@ -1,0 +1,63 @@
+﻿// At the top of backendApi.ts, add this import after other imports:
+import { MOCK_PRODUCTS } from './mockProducts';
+
+// Modify the listProducts function to have offline fallback:
+async listProducts(params?: {
+  q?: string;
+  category?: string;
+  locality?: string;
+  seller?: string;
+  min_price?: number;
+  max_price?: number;
+  min_discount?: number;
+  condition?: string;
+  fulfillment?: string;
+  sort_by?: string;
+  include_unavailable?: boolean;
+}) {
+  const isOfflineMode = localStorage.getItem('resellx_offline_mode') === 'true';
+  
+  try {
+    const search = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') {
+          search.set(k, String(v));
+        }
+      });
+    }
+    const qs = search.toString();
+    const products = await request<BackendProduct[]>(`/products${qs ? `?${qs}` : ''}`);
+    return products;
+  } catch (err) {
+    // Backend failed - use mock products for offline mode
+    console.log('Backend unavailable, using mock products');
+    localStorage.setItem('resellx_offline_mode', 'true');
+    
+    let products = [...MOCK_PRODUCTS];
+    
+    // Apply filters
+    if (params?.category && params.category !== 'All Local Deals') {
+      products = products.filter(p => p.category === params.category);
+    }
+    if (params?.locality && params.locality !== 'All Ranchi') {
+      products = products.filter(p => p.locality === params.locality);
+    }
+    if (params?.q) {
+      const query = params.q.toLowerCase();
+      products = products.filter(p => 
+        p.titleEn.toLowerCase().includes(query) ||
+        p.titleHi.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query)
+      );
+    }
+    if (params?.min_price) {
+      products = products.filter(p => p.sellingPrice >= params.min_price!);
+    }
+    if (params?.max_price) {
+      products = products.filter(p => p.sellingPrice <= params.max_price!);
+    }
+    
+    return products;
+  }
+},

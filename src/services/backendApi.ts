@@ -1,4 +1,5 @@
-import { ConditionGrade, InventoryAge, Language, ThemeId, UnitMode, UnitType } from '../utils/pricingAndRules';
+﻿import { ConditionGrade, InventoryAge, Language, ThemeId, UnitMode, UnitType } from '../utils/pricingAndRules';
+import { MOCK_PRODUCTS } from './mockProducts';
 
 const API_BASE =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '/api';
