@@ -6,6 +6,14 @@ ReSellX is a full-stack local surplus and resale marketplace tailored for **Ranc
 
 ---
 
+## 🚀 Quick Deploy (10 Minutes)
+
+**Want it live right now?** → See **[QUICK_START.md](./QUICK_START.md)** for 3-step deployment to Railway + Vercel.
+
+**Detailed deployment guide** → See **[RAILWAY_DEPLOY.md](./RAILWAY_DEPLOY.md)** or **[DEPLOYMENT.md](./DEPLOYMENT.md)**
+
+---
+
 ## Tech Stack
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide Icons
