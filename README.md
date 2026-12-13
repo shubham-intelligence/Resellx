@@ -128,6 +128,36 @@ npm run dev
 
 ---
 
+## 🚀 Deployment to Production
+
+### Frontend (Vercel) + Backend (Railway/Render)
+
+**See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed deployment instructions.**
+
+**Quick Summary:**
+
+1. **Frontend on Vercel**: 
+   - Import GitHub repository
+   - Set environment variable: `VITE_API_BASE_URL=https://your-backend-url.com/api`
+   - Deploy
+
+2. **Backend on Railway/Render/Fly.io**:
+   - Deploy `backend/` folder
+   - Add PostgreSQL database
+   - Set environment variables (`DATABASE_URL`, `JWT_SECRET_KEY`, `CORS_ORIGINS`)
+   - Run migrations: `alembic upgrade head`
+   - Seed data: `python seed.py`
+
+3. **Connect them**:
+   - Update Vercel's `VITE_API_BASE_URL` with your backend URL
+   - Redeploy frontend
+
+**Current Deployment:**
+- Frontend: https://github.com/shubham-intelligence/Resellx
+- Backend: **Not yet deployed** (see DEPLOYMENT.md for options)
+
+---
+
 ## 4. Demo Accounts (Seeded for Ranchi MVP)
 
 | Role | Identifier (Email / Mobile) | Password | Notes |
@@ -171,3 +201,5 @@ npx tsx --test src/utils/pricingAndRules.test.ts
 - **Windows Application Control blocks `.exe` in `.venv\Scripts\`:** Always invoke tools via Python module mode: `.\.venv\Scripts\python.exe -m uvicorn ...`, `python -m alembic ...`, and `python -m pytest ...`.
 - **Frontend cannot reach backend:** Ensure FastAPI is running on port `8000` and Vite is running on port `3000`. Check `CORS_ORIGINS` in `backend/.env` if running on a custom port.
 - **PostgreSQL connection refused:** Verify PostgreSQL service is running and credentials in `backend/.env` match, or switch temporarily to `DATABASE_URL=sqlite:///./resellx_dev.db`.
+- **"Request failed (404)" on deployed site:** The backend is not deployed or `VITE_API_BASE_URL` environment variable is not set in Vercel. See [DEPLOYMENT.md](./DEPLOYMENT.md) for deployment instructions.
+- **CORS errors in production:** Ensure the backend's `CORS_ORIGINS` environment variable includes your Vercel frontend URL.
