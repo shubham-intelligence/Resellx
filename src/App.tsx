@@ -20,6 +20,7 @@ import {
   UserSession,
   VerificationStatus,
 } from './services/backendApi';
+import { MOCK_PRODUCTS } from './services/mockProducts';
 import { Language, ThemeId } from './utils/pricingAndRules';
 import { DoodleBackground } from './components/DoodleBackground';
 import { EntryAuthScreen } from './components/EntryAuthScreen';
@@ -103,7 +104,14 @@ export default function App() {
             .catch(() => ({ recommendations: [] })),
         ]);
         console.log('[APP] Products loaded:', prodList.length, 'products');
-        setProducts(prodList);
+        
+        // FORCE: If no products loaded, use mock products
+        if (!prodList || prodList.length === 0) {
+          console.warn('[APP] No products from backend, forcing MOCK_PRODUCTS');
+          setProducts(MOCK_PRODUCTS);
+        } else {
+          setProducts(prodList);
+        }
         setCart(cartState.items);
         setWishlist(wishList);
         setOrders(myOrders);
@@ -135,7 +143,18 @@ export default function App() {
         setOrders(allOrders);
       }
     } catch (err) {
+      console.error('[APP] Error loading role data:', err);
       showToast(err instanceof Error ? err.message : 'Unable to sync with server.');
+      
+      // CRITICAL FIX: Force mock products for buyer if loading fails
+      if (activeSession.role === 'buyer') {
+        console.warn('[APP] EMERGENCY FALLBACK: Setting MOCK_PRODUCTS due to error');
+        setProducts(MOCK_PRODUCTS);
+        setCart([]);
+        setWishlist([]);
+        setOrders([]);
+        setRecommendations([]);
+      }
     }
   }, [showToast]);
 
@@ -590,4 +609,6 @@ export default function App() {
     </div>
   );
 }
+
+
 
