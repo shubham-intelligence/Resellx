@@ -68,6 +68,33 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
 
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Demo login helper
+  const handleDemoLogin = async (demoRole: UserRole) => {
+    setErrorMsg('');
+    setIsSubmitting(true);
+    try {
+      let demoCredentials = { identifier: '', password: '', role: demoRole };
+      
+      if (demoRole === 'buyer') {
+        demoCredentials.identifier = 'buyer.demo@resellx.in';
+        demoCredentials.password = 'Buyer@ReSellX2026';
+      } else if (demoRole === 'seller') {
+        demoCredentials.identifier = 'kanke.mandi@resellx.in';
+        demoCredentials.password = 'Seller@ReSellX2026';
+      } else if (demoRole === 'admin') {
+        demoCredentials.identifier = 'admin@resellx.in';
+        demoCredentials.password = 'Admin@ReSellX2026';
+      }
+
+      const session = await backendApi.login(demoCredentials);
+      onAuthenticated(session);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Demo login failed. Backend may not be connected.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const activeTheme = COLOR_THEMES[theme] || COLOR_THEMES.mango;
   const selectableLocalities = RANCHI_LOCALITIES.filter((loc) => loc !== 'All Ranchi');
   const selectableCategories = PRODUCT_CATEGORIES.filter((cat) => cat.id !== 'All Local Deals');
@@ -539,6 +566,18 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     ? 'Login as Buyer'
                     : 'खरीदार के रूप में लॉगिन करें'}
                 </button>
+
+                {/* Quick Demo Login */}
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+                  <button
+                    type="button"
+                    onClick={() => handleDemoLogin('buyer')}
+                    disabled={isSubmitting}
+                    className="w-full py-2 px-4 rounded-xl text-xs font-medium bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    🚀 {lang === 'en' ? 'Quick Demo Login (Buyer)' : 'त्वरित डेमो लॉगिन (खरीदार)'}
+                  </button>
+                </div>
               </form>
             ) : (
               <form onSubmit={handleBuyerSubmit} className="space-y-3.5" noValidate>
@@ -722,6 +761,18 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     ? 'Login to Seller Portal'
                     : 'विक्रेता पोर्टल में लॉगिन करें'}
                 </button>
+
+                {/* Quick Demo Login */}
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+                  <button
+                    type="button"
+                    onClick={() => handleDemoLogin('seller')}
+                    disabled={isSubmitting}
+                    className="w-full py-2 px-4 rounded-xl text-xs font-medium bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    🚀 {lang === 'en' ? 'Quick Demo Login (Seller)' : 'त्वरित डेमो लॉगिन (विक्रेता)'}
+                  </button>
+                </div>
               </form>
             ) : (
               <form onSubmit={handleSellerSubmit} className="space-y-3" noValidate>
@@ -998,6 +1049,18 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   ? 'Verify & Enter Admin Command Center'
                   : 'सत्यापित करें और एडमिन कमांड सेंटर खोलें'}
               </button>
+
+              {/* Quick Demo Login */}
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+                <button
+                  type="button"
+                  onClick={() => handleDemoLogin('admin')}
+                  disabled={isSubmitting}
+                  className="w-full py-2 px-4 rounded-xl text-xs font-medium bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  🚀 {lang === 'en' ? 'Quick Demo Login (Admin)' : 'त्वरित डेमो लॉगिन (एडमिन)'}
+                </button>
+              </div>
             </form>
           )}
         </div>
