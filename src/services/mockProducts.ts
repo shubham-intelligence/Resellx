@@ -1,5 +1,7 @@
 ﻿import type { BackendProduct } from './backendApi';
 
+console.log('[MOCK_PRODUCTS] Module loaded');
+
 // Mock products for offline/demo mode
 export const MOCK_PRODUCTS: BackendProduct[] = [
   {
@@ -261,3 +263,5 @@ export const MOCK_PRODUCTS: BackendProduct[] = [
     expiresAt: null,
   },
 ];
+
+console.log('[MOCK_PRODUCTS] Array initialized with', MOCK_PRODUCTS.length, 'products');
