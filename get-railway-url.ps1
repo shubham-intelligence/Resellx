@@ -65,7 +65,7 @@ Write-Host "   Value: https://$railwayUrl/api" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "   ⚠️  IMPORTANT: Include '/api' at the end!" -ForegroundColor Red
 Write-Host ""
-Write-Host "6. Select all environments (Production, Preview, Development)" -ForegroundColor White
+Write-Host "6. Select all environments (Production Preview Development)" -ForegroundColor White
 Write-Host "7. Click 'Save'" -ForegroundColor White
 Write-Host ""
 
@@ -121,5 +121,5 @@ Write-Host "   Buyer:  buyer.demo@resellx.in / Buyer@ReSellX2026" -ForegroundCol
 Write-Host "   Seller: kanke.mandi@resellx.in / Seller@ReSellX2026" -ForegroundColor Gray
 Write-Host "   Admin:  admin@resellx.in / Admin@ReSellX2026" -ForegroundColor Gray
 Write-Host ""
-Write-Host "🎉 Once Vercel redeploys, your app will be fully functional!" -ForegroundColor Green
+Write-Host "Once Vercel redeploys your app will be fully functional!" -ForegroundColor Green
 Write-Host ""
