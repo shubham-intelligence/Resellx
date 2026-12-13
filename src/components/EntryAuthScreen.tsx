@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Sun, Moon, ChevronDown, ShieldAlert, KeyRound } from 'lucide-react';
 import { ReSellXLogo } from './ReSellXLogo';
 import { COLOR_THEMES, PRODUCT_CATEGORIES, RANCHI_LOCALITIES } from '../utils/ranchiData';
@@ -55,7 +55,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
   const [sellerEmail, setSellerEmail] = useState('');
   const [sellerPassword, setSellerPassword] = useState('');
 
-  // Admin Login fields (Login Only — No Sign Up)
+  // Admin Login fields (Login Only â€” No Sign Up)
   const [adminId, setAdminId] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
 
@@ -68,11 +68,13 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
 
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Demo login helper
+  // Demo login helper with offline fallback
   const handleDemoLogin = async (demoRole: UserRole) => {
     setErrorMsg('');
     setIsSubmitting(true);
+    
     try {
+      // Try backend first
       let demoCredentials = { identifier: '', password: '', role: demoRole };
       
       if (demoRole === 'buyer') {
@@ -89,7 +91,45 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
       const session = await backendApi.login(demoCredentials);
       onAuthenticated(session);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Demo login failed. Backend may not be connected.');
+      // Backend unavailable - create offline demo session
+      console.log('Creating offline demo session for:', demoRole);
+      
+      const offlineSession: UserSession = {
+        id: Math.floor(Math.random() * 1000) + 1,
+        user_code: `DEMO_${demoRole.toUpperCase()}_${Date.now()}`,
+        role: demoRole,
+        identifier: demoRole === 'buyer' ? 'buyer.demo@resellx.in' 
+                    : demoRole === 'seller' ? 'kanke.mandi@resellx.in'
+                    : 'admin@resellx.in',
+        name: demoRole === 'buyer' ? 'Demo Buyer'
+              : demoRole === 'seller' ? 'Kanke Mandi'
+              : 'Admin',
+        full_name: demoRole === 'buyer' ? 'Demo Buyer (Offline)'
+                   : demoRole === 'seller' ? 'Kanke Kisan Mandi'
+                   : 'ReSellX Admin',
+        email: demoRole === 'buyer' ? 'buyer.demo@resellx.in'
+               : demoRole === 'seller' ? 'kanke.mandi@resellx.in'
+               : 'admin@resellx.in',
+        phone: demoRole === 'buyer' ? '9835100001'
+               : demoRole === 'seller' ? '9431124501'
+               : '9999999999',
+        locality: 'Kanke Road',
+        pickupAddress: demoRole === 'seller' ? 'Shop 14, Kanke Road, Ranchi' : '',
+        is_active: true,
+        sellerId: demoRole === 'seller' ? 'seller-kanke-1' : undefined,
+        ownerName: demoRole === 'seller' ? 'Rajeshwar Mahto' : undefined,
+        shopName: demoRole === 'seller' ? 'Kanke Kisan Mandi' : undefined,
+        primaryCategory: demoRole === 'seller' ? 'Fresh Vegetables & Fruits' : undefined,
+        licenseNumber: demoRole === 'seller' ? 'FSSAI-21124001000451' : undefined,
+        businessDescription: demoRole === 'seller' ? 'Farm-fresh surplus vegetables' : undefined,
+        verificationStatus: 'verified',
+        loggedInAt: Date.now(),
+      };
+      
+      localStorage.setItem('resellx_ranchi_session_v1', JSON.stringify(offlineSession));
+      localStorage.setItem('resellx_offline_mode', 'true');
+      
+      onAuthenticated(offlineSession);
     } finally {
       setIsSubmitting(false);
     }
@@ -119,7 +159,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
           setErrorMsg(
             lang === 'en'
               ? 'Please enter your registered Mobile Number or Email and Password.'
-              : 'कृपया अपना पंजीकृत मोबाइल नंबर या ईमेल और पासवर्ड दर्ज करें।'
+              : 'à¤•à¥ƒà¤ªà¤¯à¤¾ à¤…à¤ªà¤¨à¤¾ à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤° à¤¯à¤¾ à¤ˆà¤®à¥‡à¤² à¤”à¤° à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤'
           );
           return;
         }
@@ -134,7 +174,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
           setErrorMsg(
             lang === 'en'
               ? 'Please provide your Full Name, valid 10-digit Mobile Number, Email, Ranchi Locality, and Password.'
-              : 'कृपया अपना पूरा नाम, 10-अंकों का मोबाइल नंबर, ईमेल, रांची मोहल्ला और पासवर्ड दर्ज करें।'
+              : 'à¤•à¥ƒà¤ªà¤¯à¤¾ à¤…à¤ªà¤¨à¤¾ à¤ªà¥‚à¤°à¤¾ à¤¨à¤¾à¤®, 10-à¤…à¤‚à¤•à¥‹à¤‚ à¤•à¤¾ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤°, à¤ˆà¤®à¥‡à¤², à¤°à¤¾à¤‚à¤šà¥€ à¤®à¥‹à¤¹à¤²à¥à¤²à¤¾ à¤”à¤° à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤'
           );
           return;
         }
@@ -164,7 +204,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
           setErrorMsg(
             lang === 'en'
               ? 'Please enter your registered Business Mobile Number or Shop Email and Password.'
-              : 'कृपया अपना पंजीकृत बिज़नेस मोबाइल नंबर या दुकान ईमेल और पासवर्ड दर्ज करें।'
+              : 'à¤•à¥ƒà¤ªà¤¯à¤¾ à¤…à¤ªà¤¨à¤¾ à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ à¤¬à¤¿à¤œà¤¼à¤¨à¥‡à¤¸ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤° à¤¯à¤¾ à¤¦à¥à¤•à¤¾à¤¨ à¤ˆà¤®à¥‡à¤² à¤”à¤° à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤'
           );
           return;
         }
@@ -186,7 +226,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
           setErrorMsg(
             lang === 'en'
               ? 'Please complete all required Merchant Onboarding fields.'
-              : 'कृपया सभी आवश्यक विक्रेता पंजीकरण फ़ील्ड भरें।'
+              : 'à¤•à¥ƒà¤ªà¤¯à¤¾ à¤¸à¤­à¥€ à¤†à¤µà¤¶à¥à¤¯à¤• à¤µà¤¿à¤•à¥à¤°à¥‡à¤¤à¤¾ à¤ªà¤‚à¤œà¥€à¤•à¤°à¤£ à¤«à¤¼à¥€à¤²à¥à¤¡ à¤­à¤°à¥‡à¤‚à¥¤'
           );
           return;
         }
@@ -218,7 +258,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
       setErrorMsg(
         lang === 'en'
           ? 'Please enter both Admin ID / Official Email and Admin Security Password.'
-          : 'कृपया एडमिन आईडी / आधिकारिक ईमेल और एडमिन सुरक्षा पासवर्ड दोनों दर्ज करें।'
+          : 'à¤•à¥ƒà¤ªà¤¯à¤¾ à¤à¤¡à¤®à¤¿à¤¨ à¤†à¤ˆà¤¡à¥€ / à¤†à¤§à¤¿à¤•à¤¾à¤°à¤¿à¤• à¤ˆà¤®à¥‡à¤² à¤”à¤° à¤à¤¡à¤®à¤¿à¤¨ à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¥‹à¤¨à¥‹à¤‚ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤'
       );
       return;
     }
@@ -242,7 +282,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
     setErrorMsg('');
     setForgotNotice('');
     if (!forgotIdentifier.trim()) {
-      setErrorMsg(lang === 'en' ? 'Enter your email or 10-digit mobile.' : 'अपना ईमेल या मोबाइल दर्ज करें।');
+      setErrorMsg(lang === 'en' ? 'Enter your email or 10-digit mobile.' : 'à¤…à¤ªà¤¨à¤¾ à¤ˆà¤®à¥‡à¤² à¤¯à¤¾ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤');
       return;
     }
     setIsSubmitting(true);
@@ -253,7 +293,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
         setForgotNotice(
           lang === 'en'
             ? `Dev reset token generated: ${res.dev_reset_token}`
-            : `डेव रीसेट टोकन तैयार: ${res.dev_reset_token}`
+            : `à¤¡à¥‡à¤µ à¤°à¥€à¤¸à¥‡à¤Ÿ à¤Ÿà¥‹à¤•à¤¨ à¤¤à¥ˆà¤¯à¤¾à¤°: ${res.dev_reset_token}`
         );
       } else {
         setForgotNotice(res.message);
@@ -272,7 +312,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
       setErrorMsg(
         lang === 'en'
           ? 'Enter reset token and a new password (min 6 characters).'
-          : 'रीसेट टोकन और कम से कम 6 अक्षरों का नया पासवर्ड दर्ज करें।'
+          : 'à¤°à¥€à¤¸à¥‡à¤Ÿ à¤Ÿà¥‹à¤•à¤¨ à¤”à¤° à¤•à¤® à¤¸à¥‡ à¤•à¤® 6 à¤…à¤•à¥à¤·à¤°à¥‹à¤‚ à¤•à¤¾ à¤¨à¤¯à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚à¥¤'
       );
       return;
     }
@@ -300,7 +340,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
           aria-label="Toggle Language English or Hindi"
           className="px-3 py-1.5 text-xs font-bold rounded-full bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         >
-          {lang === 'en' ? 'हिं' : 'EN'}
+          {lang === 'en' ? 'à¤¹à¤¿à¤‚' : 'EN'}
         </button>
 
         <button
@@ -320,10 +360,10 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
             {darkMode
               ? lang === 'en'
                 ? 'Night'
-                : 'रात'
+                : 'à¤°à¤¾à¤¤'
               : lang === 'en'
               ? 'Day'
-              : 'दिन'}
+              : 'à¤¦à¤¿à¤¨'}
           </span>
         </button>
 
@@ -333,14 +373,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
         <div className="mb-5 flex flex-col items-center">
           <ReSellXLogo size="auth" />
           <p className="mt-1.5 text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300 text-center">
-            {lang === 'en' ? 'Surplus & Resale Marketplace' : 'सरप्लस और रीसेल मार्केटप्लेस'}
+            {lang === 'en' ? 'Surplus & Resale Marketplace' : 'à¤¸à¤°à¤ªà¥à¤²à¤¸ à¤”à¤° à¤°à¥€à¤¸à¥‡à¤² à¤®à¤¾à¤°à¥à¤•à¥‡à¤Ÿà¤ªà¥à¤²à¥‡à¤¸'}
           </p>
         </div>
 
         <div className="w-full min-w-0 bg-white/92 dark:bg-slate-900/92 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-lg p-4 sm:p-6">
           <div className="mb-4">
             <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
-              {lang === 'en' ? 'Select Portal Role' : 'पोर्टल भूमिका चुनें'}
+              {lang === 'en' ? 'Select Portal Role' : 'à¤ªà¥‹à¤°à¥à¤Ÿà¤² à¤­à¥‚à¤®à¤¿à¤•à¤¾ à¤šà¥à¤¨à¥‡à¤‚'}
             </label>
             <div
               role="tablist"
@@ -349,9 +389,9 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
             >
               {(
                 [
-                  { id: 'buyer', labelEn: 'Buyer', labelHi: 'खरीदार' },
-                  { id: 'seller', labelEn: 'Seller', labelHi: 'विक्रेता' },
-                  { id: 'admin', labelEn: 'Admin', labelHi: 'एडमिन' },
+                  { id: 'buyer', labelEn: 'Buyer', labelHi: 'à¤–à¤°à¥€à¤¦à¤¾à¤°' },
+                  { id: 'seller', labelEn: 'Seller', labelHi: 'à¤µà¤¿à¤•à¥à¤°à¥‡à¤¤à¤¾' },
+                  { id: 'admin', labelEn: 'Admin', labelHi: 'à¤à¤¡à¤®à¤¿à¤¨' },
                 ] as const
               ).map((r) => {
                 const isSelected = role === r.id;
@@ -396,7 +436,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {lang === 'en' ? 'Login' : 'लॉगिन'}
+                {lang === 'en' ? 'Login' : 'à¤²à¥‰à¤—à¤¿à¤¨'}
               </button>
               <button
                 type="button"
@@ -413,14 +453,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {lang === 'en' ? 'Sign Up' : 'साइन अप'}
+                {lang === 'en' ? 'Sign Up' : 'à¤¸à¤¾à¤‡à¤¨ à¤…à¤ª'}
               </button>
             </div>
           ) : (
             <div className="mb-5 py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200">
               <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
-                {lang === 'en' ? 'Admin Security Login' : 'एडमिन सुरक्षा लॉगिन'}
+                {lang === 'en' ? 'Admin Security Login' : 'à¤à¤¡à¤®à¤¿à¤¨ à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤²à¥‰à¤—à¤¿à¤¨'}
               </span>
             </div>
           )}
@@ -439,14 +479,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5 text-amber-600" />
-                  {lang === 'en' ? 'Reset Password' : 'पासवर्ड रीसेट करें'}
+                  {lang === 'en' ? 'Reset Password' : 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤°à¥€à¤¸à¥‡à¤Ÿ à¤•à¤°à¥‡à¤‚'}
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowForgot(false)}
                   className="text-[11px] font-semibold text-slate-500 hover:underline cursor-pointer"
                 >
-                  {lang === 'en' ? 'Back to Login' : 'लॉगिन पर वापस'}
+                  {lang === 'en' ? 'Back to Login' : 'à¤²à¥‰à¤—à¤¿à¤¨ à¤ªà¤° à¤µà¤¾à¤ªà¤¸'}
                 </button>
               </div>
               {forgotNotice && (
@@ -459,7 +499,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   type="text"
                   value={forgotIdentifier}
                   onChange={(e) => setForgotIdentifier(e.target.value)}
-                  placeholder={lang === 'en' ? 'Registered email or mobile' : 'पंजीकृत ईमेल या मोबाइल'}
+                  placeholder={lang === 'en' ? 'Registered email or mobile' : 'à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ à¤ˆà¤®à¥‡à¤² à¤¯à¤¾ à¤®à¥‹à¤¬à¤¾à¤‡à¤²'}
                   className="flex-1 px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700"
                 />
                 <button
@@ -467,7 +507,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   disabled={isSubmitting}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${activeTheme.primaryBg} ${activeTheme.primaryText}`}
                 >
-                  {lang === 'en' ? 'Get Token' : 'टोकन पाएं'}
+                  {lang === 'en' ? 'Get Token' : 'à¤Ÿà¥‹à¤•à¤¨ à¤ªà¤¾à¤à¤‚'}
                 </button>
               </form>
               {resetToken && (
@@ -483,7 +523,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     type="password"
                     value={newResetPassword}
                     onChange={(e) => setNewResetPassword(e.target.value)}
-                    placeholder={lang === 'en' ? 'New password (min 6 chars)' : 'नया पासवर्ड (न्यूनतम 6 अक्षर)'}
+                    placeholder={lang === 'en' ? 'New password (min 6 chars)' : 'à¤¨à¤¯à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ (à¤¨à¥à¤¯à¥‚à¤¨à¤¤à¤® 6 à¤…à¤•à¥à¤·à¤°)'}
                     className="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700"
                   />
                   <button
@@ -491,7 +531,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     disabled={isSubmitting}
                     className="w-full py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white cursor-pointer"
                   >
-                    {lang === 'en' ? 'Update Password' : 'पासवर्ड अपडेट करें'}
+                    {lang === 'en' ? 'Update Password' : 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤•à¤°à¥‡à¤‚'}
                   </button>
                 </form>
               )}
@@ -509,7 +549,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   >
                     {lang === 'en'
                       ? 'Registered Mobile Number or Email'
-                      : 'पंजीकृत मोबाइल नंबर या ईमेल'}
+                      : 'à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤° à¤¯à¤¾ à¤ˆà¤®à¥‡à¤²'}
                   </label>
                   <input
                     id="buyer-login-identifier"
@@ -519,7 +559,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     placeholder={
                       lang === 'en'
                         ? 'Enter registered 10-digit mobile or email'
-                        : 'पंजीकृत 10-अंकों का मोबाइल या ईमेल दर्ज करें'
+                        : 'à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ 10-à¤…à¤‚à¤•à¥‹à¤‚ à¤•à¤¾ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¯à¤¾ à¤ˆà¤®à¥‡à¤² à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚'
                     }
                     className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
@@ -531,14 +571,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="buyer-login-password"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
-                      {lang === 'en' ? 'Password' : 'पासवर्ड'}
+                      {lang === 'en' ? 'Password' : 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡'}
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowForgot(true)}
                       className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                     >
-                      {lang === 'en' ? 'Forgot password?' : 'पासवर्ड भूल गए?'}
+                      {lang === 'en' ? 'Forgot password?' : 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤­à¥‚à¤² à¤—à¤?'}
                     </button>
                   </div>
                   <input
@@ -547,7 +587,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     value={buyerLoginPassword}
                     onChange={(e) => setBuyerLoginPassword(e.target.value)}
                     placeholder={
-                      lang === 'en' ? 'Enter your account password' : 'अपना पासवर्ड दर्ज करें'
+                      lang === 'en' ? 'Enter your account password' : 'à¤…à¤ªà¤¨à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚'
                     }
                     className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
@@ -561,10 +601,10 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   {isSubmitting
                     ? lang === 'en'
                       ? 'Logging in...'
-                      : 'लॉगिन हो रहा है...'
+                      : 'à¤²à¥‰à¤—à¤¿à¤¨ à¤¹à¥‹ à¤°à¤¹à¤¾ à¤¹à¥ˆ...'
                     : lang === 'en'
                     ? 'Login as Buyer'
-                    : 'खरीदार के रूप में लॉगिन करें'}
+                    : 'à¤–à¤°à¥€à¤¦à¤¾à¤° à¤•à¥‡ à¤°à¥‚à¤ª à¤®à¥‡à¤‚ à¤²à¥‰à¤—à¤¿à¤¨ à¤•à¤°à¥‡à¤‚'}
                 </button>
 
                 {/* Quick Demo Login */}
@@ -575,7 +615,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     disabled={isSubmitting}
                     className="w-full py-2 px-4 rounded-xl text-xs font-medium bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    🚀 {lang === 'en' ? 'Quick Demo Login (Buyer)' : 'त्वरित डेमो लॉगिन (खरीदार)'}
+                    ðŸš€ {lang === 'en' ? 'Quick Demo Login (Buyer)' : 'à¤¤à¥à¤µà¤°à¤¿à¤¤ à¤¡à¥‡à¤®à¥‹ à¤²à¥‰à¤—à¤¿à¤¨ (à¤–à¤°à¥€à¤¦à¤¾à¤°)'}
                   </button>
                 </div>
               </form>
@@ -586,7 +626,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     htmlFor="buyer-signup-name"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {lang === 'en' ? 'Full Name' : 'पूरा नाम'}
+                    {lang === 'en' ? 'Full Name' : 'à¤ªà¥‚à¤°à¤¾ à¤¨à¤¾à¤®'}
                   </label>
                   <input
                     id="buyer-signup-name"
@@ -594,7 +634,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     value={buyerFullName}
                     onChange={(e) => setBuyerFullName(e.target.value)}
                     placeholder={
-                      lang === 'en' ? 'Enter your full name' : 'अपना पूरा नाम दर्ज करें'
+                      lang === 'en' ? 'Enter your full name' : 'à¤…à¤ªà¤¨à¤¾ à¤ªà¥‚à¤°à¤¾ à¤¨à¤¾à¤® à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚'
                     }
                     className="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
@@ -606,7 +646,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="buyer-signup-mobile"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? '10-Digit Mobile Number' : '10-अंकों का मोबाइल नंबर'}
+                      {lang === 'en' ? '10-Digit Mobile Number' : '10-à¤…à¤‚à¤•à¥‹à¤‚ à¤•à¤¾ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤°'}
                     </label>
                     <input
                       id="buyer-signup-mobile"
@@ -626,7 +666,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="buyer-signup-email"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? 'Email' : 'ईमेल'}
+                      {lang === 'en' ? 'Email' : 'à¤ˆà¤®à¥‡à¤²'}
                     </label>
                     <input
                       id="buyer-signup-email"
@@ -644,7 +684,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     htmlFor="buyer-signup-locality"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {lang === 'en' ? 'Ranchi Locality' : 'रांची मोहल्ला / इलाका'}
+                    {lang === 'en' ? 'Ranchi Locality' : 'à¤°à¤¾à¤‚à¤šà¥€ à¤®à¥‹à¤¹à¤²à¥à¤²à¤¾ / à¤‡à¤²à¤¾à¤•à¤¾'}
                   </label>
                   <select
                     id="buyer-signup-locality"
@@ -665,14 +705,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     htmlFor="buyer-signup-password"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {lang === 'en' ? 'Create Password' : 'नया पासवर्ड बनाएं'}
+                    {lang === 'en' ? 'Create Password' : 'à¤¨à¤¯à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¬à¤¨à¤¾à¤à¤‚'}
                   </label>
                   <input
                     id="buyer-signup-password"
                     type="password"
                     value={buyerPassword}
                     onChange={(e) => setBuyerPassword(e.target.value)}
-                    placeholder={lang === 'en' ? 'Min 6 characters' : 'कम से कम 6 अक्षर'}
+                    placeholder={lang === 'en' ? 'Min 6 characters' : 'à¤•à¤® à¤¸à¥‡ à¤•à¤® 6 à¤…à¤•à¥à¤·à¤°'}
                     className="w-full px-3.5 py-2 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
                 </div>
@@ -685,10 +725,10 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   {isSubmitting
                     ? lang === 'en'
                       ? 'Creating Account...'
-                      : 'अकाउंट बन रहा है...'
+                      : 'à¤…à¤•à¤¾à¤‰à¤‚à¤Ÿ à¤¬à¤¨ à¤°à¤¹à¤¾ à¤¹à¥ˆ...'
                     : lang === 'en'
                     ? 'Create Buyer Account'
-                    : 'खरीदार अकाउंट बनाएं'}
+                    : 'à¤–à¤°à¥€à¤¦à¤¾à¤° à¤…à¤•à¤¾à¤‰à¤‚à¤Ÿ à¤¬à¤¨à¤¾à¤à¤‚'}
                 </button>
               </form>
             ))}
@@ -704,7 +744,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   >
                     {lang === 'en'
                       ? 'Registered Business Mobile Number or Shop Email'
-                      : 'पंजीकृत बिज़नेस मोबाइल नंबर या दुकान ईमेल'}
+                      : 'à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ à¤¬à¤¿à¤œà¤¼à¤¨à¥‡à¤¸ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤° à¤¯à¤¾ à¤¦à¥à¤•à¤¾à¤¨ à¤ˆà¤®à¥‡à¤²'}
                   </label>
                   <input
                     id="seller-login-identifier"
@@ -714,7 +754,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     placeholder={
                       lang === 'en'
                         ? 'Enter 10-digit business mobile or shop email'
-                        : 'बिज़नेस मोबाइल नंबर या दुकान ईमेल दर्ज करें'
+                        : 'à¤¬à¤¿à¤œà¤¼à¤¨à¥‡à¤¸ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤° à¤¯à¤¾ à¤¦à¥à¤•à¤¾à¤¨ à¤ˆà¤®à¥‡à¤² à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚'
                     }
                     className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
@@ -726,14 +766,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-login-password"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                     >
-                      {lang === 'en' ? 'Password' : 'पासवर्ड'}
+                      {lang === 'en' ? 'Password' : 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡'}
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowForgot(true)}
                       className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline cursor-pointer"
                     >
-                      {lang === 'en' ? 'Forgot password?' : 'पासवर्ड भूल गए?'}
+                      {lang === 'en' ? 'Forgot password?' : 'à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤­à¥‚à¤² à¤—à¤?'}
                     </button>
                   </div>
                   <input
@@ -742,7 +782,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     value={sellerLoginPassword}
                     onChange={(e) => setSellerLoginPassword(e.target.value)}
                     placeholder={
-                      lang === 'en' ? 'Enter your seller password' : 'अपना विक्रेता पासवर्ड दर्ज करें'
+                      lang === 'en' ? 'Enter your seller password' : 'à¤…à¤ªà¤¨à¤¾ à¤µà¤¿à¤•à¥à¤°à¥‡à¤¤à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚'
                     }
                     className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                   />
@@ -756,10 +796,10 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   {isSubmitting
                     ? lang === 'en'
                       ? 'Logging in...'
-                      : 'लॉगिन हो रहा है...'
+                      : 'à¤²à¥‰à¤—à¤¿à¤¨ à¤¹à¥‹ à¤°à¤¹à¤¾ à¤¹à¥ˆ...'
                     : lang === 'en'
                     ? 'Login to Seller Portal'
-                    : 'विक्रेता पोर्टल में लॉगिन करें'}
+                    : 'à¤µà¤¿à¤•à¥à¤°à¥‡à¤¤à¤¾ à¤ªà¥‹à¤°à¥à¤Ÿà¤² à¤®à¥‡à¤‚ à¤²à¥‰à¤—à¤¿à¤¨ à¤•à¤°à¥‡à¤‚'}
                 </button>
 
                 {/* Quick Demo Login */}
@@ -770,7 +810,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     disabled={isSubmitting}
                     className="w-full py-2 px-4 rounded-xl text-xs font-medium bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    🚀 {lang === 'en' ? 'Quick Demo Login (Seller)' : 'त्वरित डेमो लॉगिन (विक्रेता)'}
+                    ðŸš€ {lang === 'en' ? 'Quick Demo Login (Seller)' : 'à¤¤à¥à¤µà¤°à¤¿à¤¤ à¤¡à¥‡à¤®à¥‹ à¤²à¥‰à¤—à¤¿à¤¨ (à¤µà¤¿à¤•à¥à¤°à¥‡à¤¤à¤¾)'}
                   </button>
                 </div>
               </form>
@@ -782,14 +822,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-owner-name"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? 'Owner Full Name' : 'मालिक का पूरा नाम'}
+                      {lang === 'en' ? 'Owner Full Name' : 'à¤®à¤¾à¤²à¤¿à¤• à¤•à¤¾ à¤ªà¥‚à¤°à¤¾ à¤¨à¤¾à¤®'}
                     </label>
                     <input
                       id="seller-owner-name"
                       type="text"
                       value={sellerOwnerName}
                       onChange={(e) => setSellerOwnerName(e.target.value)}
-                      placeholder={lang === 'en' ? 'e.g., Rajeshwar Mahto' : 'उदा., राजेश्वर महतो'}
+                      placeholder={lang === 'en' ? 'e.g., Rajeshwar Mahto' : 'à¤‰à¤¦à¤¾., à¤°à¤¾à¤œà¥‡à¤¶à¥à¤µà¤° à¤®à¤¹à¤¤à¥‹'}
                       className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     />
                   </div>
@@ -799,7 +839,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-shop-name"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? 'Business / Shop Name' : 'व्यापार / दुकान का नाम'}
+                      {lang === 'en' ? 'Business / Shop Name' : 'à¤µà¥à¤¯à¤¾à¤ªà¤¾à¤° / à¤¦à¥à¤•à¤¾à¤¨ à¤•à¤¾ à¤¨à¤¾à¤®'}
                     </label>
                     <input
                       id="seller-shop-name"
@@ -807,7 +847,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       value={sellerShopName}
                       onChange={(e) => setSellerShopName(e.target.value)}
                       placeholder={
-                        lang === 'en' ? 'e.g., Kanke Kisan Mandi' : 'उदा., कांके किसान मंडी'
+                        lang === 'en' ? 'e.g., Kanke Kisan Mandi' : 'à¤‰à¤¦à¤¾., à¤•à¤¾à¤‚à¤•à¥‡ à¤•à¤¿à¤¸à¤¾à¤¨ à¤®à¤‚à¤¡à¥€'
                       }
                       className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     />
@@ -820,7 +860,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-primary-category"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? 'Primary Business Category' : 'मुख्य व्यापार श्रेणी'}
+                      {lang === 'en' ? 'Primary Business Category' : 'à¤®à¥à¤–à¥à¤¯ à¤µà¥à¤¯à¤¾à¤ªà¤¾à¤° à¤¶à¥à¤°à¥‡à¤£à¥€'}
                     </label>
                     <select
                       id="seller-primary-category"
@@ -841,7 +881,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-ranchi-locality"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? 'Ranchi Locality' : 'रांची मोहल्ला'}
+                      {lang === 'en' ? 'Ranchi Locality' : 'à¤°à¤¾à¤‚à¤šà¥€ à¤®à¥‹à¤¹à¤²à¥à¤²à¤¾'}
                     </label>
                     <select
                       id="seller-ranchi-locality"
@@ -865,7 +905,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   >
                     {lang === 'en'
                       ? 'Full Shop Pickup Address in Ranchi'
-                      : 'रांची में दुकान का पूरा पिकअप पता'}
+                      : 'à¤°à¤¾à¤‚à¤šà¥€ à¤®à¥‡à¤‚ à¤¦à¥à¤•à¤¾à¤¨ à¤•à¤¾ à¤ªà¥‚à¤°à¤¾ à¤ªà¤¿à¤•à¤…à¤ª à¤ªà¤¤à¤¾'}
                   </label>
                   <input
                     id="seller-pickup-address"
@@ -875,7 +915,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     placeholder={
                       lang === 'en'
                         ? 'Shop No., Market / Road, Landmark, Ranchi'
-                        : 'दुकान नंबर, मार्केट / रोड, लैंडमार्क, रांची'
+                        : 'à¤¦à¥à¤•à¤¾à¤¨ à¤¨à¤‚à¤¬à¤°, à¤®à¤¾à¤°à¥à¤•à¥‡à¤Ÿ / à¤°à¥‹à¤¡, à¤²à¥ˆà¤‚à¤¡à¤®à¤¾à¤°à¥à¤•, à¤°à¤¾à¤‚à¤šà¥€'
                     }
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                   />
@@ -889,7 +929,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     >
                       {lang === 'en'
                         ? 'GST / FSSAI / Shop License (Optional)'
-                        : 'GST / FSSAI लाइसेंस (वैकल्पिक)'}
+                        : 'GST / FSSAI à¤²à¤¾à¤‡à¤¸à¥‡à¤‚à¤¸ (à¤µà¥ˆà¤•à¤²à¥à¤ªà¤¿à¤•)'}
                     </label>
                     <input
                       id="seller-license-no"
@@ -905,7 +945,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-business-desc"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? 'Business Description' : 'व्यापार विवरण'}
+                      {lang === 'en' ? 'Business Description' : 'à¤µà¥à¤¯à¤¾à¤ªà¤¾à¤° à¤µà¤¿à¤µà¤°à¤£'}
                     </label>
                     <input
                       id="seller-business-desc"
@@ -913,7 +953,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       value={sellerDescription}
                       onChange={(e) => setSellerDescription(e.target.value)}
                       placeholder={
-                        lang === 'en' ? 'Surplus goods & pickup hours' : 'सरप्लस सामान विवरण'
+                        lang === 'en' ? 'Surplus goods & pickup hours' : 'à¤¸à¤°à¤ªà¥à¤²à¤¸ à¤¸à¤¾à¤®à¤¾à¤¨ à¤µà¤¿à¤µà¤°à¤£'
                       }
                       className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                     />
@@ -926,7 +966,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-signup-mobile"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? '10-Digit Mobile Number' : '10-अंकों का मोबाइल नंबर'}
+                      {lang === 'en' ? '10-Digit Mobile Number' : '10-à¤…à¤‚à¤•à¥‹à¤‚ à¤•à¤¾ à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¨à¤‚à¤¬à¤°'}
                     </label>
                     <input
                       id="seller-signup-mobile"
@@ -946,7 +986,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                       htmlFor="seller-signup-email"
                       className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                     >
-                      {lang === 'en' ? 'Shop Email' : 'दुकान का ईमेल'}
+                      {lang === 'en' ? 'Shop Email' : 'à¤¦à¥à¤•à¤¾à¤¨ à¤•à¤¾ à¤ˆà¤®à¥‡à¤²'}
                     </label>
                     <input
                       id="seller-signup-email"
@@ -964,14 +1004,14 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                     htmlFor="seller-signup-password"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {lang === 'en' ? 'Create Password' : 'नया पासवर्ड बनाएं'}
+                    {lang === 'en' ? 'Create Password' : 'à¤¨à¤¯à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¬à¤¨à¤¾à¤à¤‚'}
                   </label>
                   <input
                     id="seller-signup-password"
                     type="password"
                     value={sellerPassword}
                     onChange={(e) => setSellerPassword(e.target.value)}
-                    placeholder={lang === 'en' ? 'Min 6 characters' : 'कम से कम 6 अक्षर'}
+                    placeholder={lang === 'en' ? 'Min 6 characters' : 'à¤•à¤® à¤¸à¥‡ à¤•à¤® 6 à¤…à¤•à¥à¤·à¤°'}
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100"
                   />
                 </div>
@@ -984,10 +1024,10 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   {isSubmitting
                     ? lang === 'en'
                       ? 'Submitting Onboarding...'
-                      : 'पंजीकरण हो रहा है...'
+                      : 'à¤ªà¤‚à¤œà¥€à¤•à¤°à¤£ à¤¹à¥‹ à¤°à¤¹à¤¾ à¤¹à¥ˆ...'
                     : lang === 'en'
                     ? 'Complete Merchant Onboarding'
-                    : 'विक्रेता पंजीकरण पूरा करें'}
+                    : 'à¤µà¤¿à¤•à¥à¤°à¥‡à¤¤à¤¾ à¤ªà¤‚à¤œà¥€à¤•à¤°à¤£ à¤ªà¥‚à¤°à¤¾ à¤•à¤°à¥‡à¤‚'}
                 </button>
               </form>
             ))}
@@ -999,7 +1039,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   htmlFor="admin-login-id"
                   className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  {lang === 'en' ? 'Admin ID / Official Email' : 'एडमिन आईडी / आधिकारिक ईमेल'}
+                  {lang === 'en' ? 'Admin ID / Official Email' : 'à¤à¤¡à¤®à¤¿à¤¨ à¤†à¤ˆà¤¡à¥€ / à¤†à¤§à¤¿à¤•à¤¾à¤°à¤¿à¤• à¤ˆà¤®à¥‡à¤²'}
                 </label>
                 <input
                   id="admin-login-id"
@@ -1009,7 +1049,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   placeholder={
                     lang === 'en'
                       ? 'Enter Admin ID or official email'
-                      : 'एडमिन आईडी या आधिकारिक ईमेल दर्ज करें'
+                      : 'à¤à¤¡à¤®à¤¿à¤¨ à¤†à¤ˆà¤¡à¥€ à¤¯à¤¾ à¤†à¤§à¤¿à¤•à¤¾à¤°à¤¿à¤• à¤ˆà¤®à¥‡à¤² à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚'
                   }
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                 />
@@ -1020,7 +1060,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   htmlFor="admin-login-password"
                   className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                 >
-                  {lang === 'en' ? 'Admin Security Password' : 'एडमिन सुरक्षा पासवर्ड'}
+                  {lang === 'en' ? 'Admin Security Password' : 'à¤à¤¡à¤®à¤¿à¤¨ à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡'}
                 </label>
                 <input
                   id="admin-login-password"
@@ -1030,7 +1070,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   placeholder={
                     lang === 'en'
                       ? 'Enter Admin Security Password'
-                      : 'एडमिन सुरक्षा पासवर्ड दर्ज करें'
+                      : 'à¤à¤¡à¤®à¤¿à¤¨ à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤ªà¤¾à¤¸à¤µà¤°à¥à¤¡ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚'
                   }
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                 />
@@ -1044,10 +1084,10 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                 {isSubmitting
                   ? lang === 'en'
                     ? 'Verifying...'
-                    : 'सत्यापन जारी...'
+                    : 'à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¨ à¤œà¤¾à¤°à¥€...'
                   : lang === 'en'
                   ? 'Verify & Enter Admin Command Center'
-                  : 'सत्यापित करें और एडमिन कमांड सेंटर खोलें'}
+                  : 'à¤¸à¤¤à¥à¤¯à¤¾à¤ªà¤¿à¤¤ à¤•à¤°à¥‡à¤‚ à¤”à¤° à¤à¤¡à¤®à¤¿à¤¨ à¤•à¤®à¤¾à¤‚à¤¡ à¤¸à¥‡à¤‚à¤Ÿà¤° à¤–à¥‹à¤²à¥‡à¤‚'}
               </button>
 
               {/* Quick Demo Login */}
@@ -1058,7 +1098,7 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
                   disabled={isSubmitting}
                   className="w-full py-2 px-4 rounded-xl text-xs font-medium bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  🚀 {lang === 'en' ? 'Quick Demo Login (Admin)' : 'त्वरित डेमो लॉगिन (एडमिन)'}
+                  ðŸš€ {lang === 'en' ? 'Quick Demo Login (Admin)' : 'à¤¤à¥à¤µà¤°à¤¿à¤¤ à¤¡à¥‡à¤®à¥‹ à¤²à¥‰à¤—à¤¿à¤¨ (à¤à¤¡à¤®à¤¿à¤¨)'}
                 </button>
               </div>
             </form>
@@ -1070,3 +1110,4 @@ export const EntryAuthScreen: React.FC<EntryAuthScreenProps> = ({
     </div>
   );
 };
+
