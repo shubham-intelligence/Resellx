@@ -1,4 +1,4 @@
-# ReSellX — AI-Powered B2B + B2C Surplus Inventory Marketplace
+﻿# ReSellX â€” AI-Powered B2B + B2C Surplus Inventory Marketplace
 
 **Tagline:** *Give Surplus a Second Chance.*
 
@@ -6,11 +6,11 @@ ReSellX is a full-stack local surplus and resale marketplace tailored for **Ranc
 
 ---
 
-## 🚀 Quick Deploy (10 Minutes)
+## ðŸš€ Quick Deploy (10 Minutes)
 
-**Want it live right now?** → See **[QUICK_START.md](./QUICK_START.md)** for 3-step deployment to Railway + Vercel.
+**Want it live right now?** â†’ See **[QUICK_START.md](./QUICK_START.md)** for 3-step deployment to Railway + Vercel.
 
-**Detailed deployment guide** → See **[RAILWAY_DEPLOY.md](./RAILWAY_DEPLOY.md)** or **[DEPLOYMENT.md](./DEPLOYMENT.md)**
+**Detailed deployment guide** â†’ See **[RAILWAY_DEPLOY.md](./RAILWAY_DEPLOY.md)** or **[DEPLOYMENT.md](./DEPLOYMENT.md)**
 
 ---
 
@@ -31,39 +31,39 @@ ReSellX is a full-stack local surplus and resale marketplace tailored for **Ranc
 
 ```text
 ReSellX/
-├── src/                        # Existing React + Vite frontend
-│   ├── components/             # UI screens, dashboards, modals, logo, doodle bg
-│   ├── services/
-│   │   ├── backendApi.ts       # REST API client + JWT session management
-│   │   └── api.js              # Local unit-test contract helper
-│   ├── utils/                  # Ranchi data, pricing rules & unit tests
-│   ├── App.tsx
-│   └── main.tsx
-├── backend/
-│   ├── app/
-│   │   ├── core/               # Settings (.env) & JWT/Argon2 security
-│   │   ├── database/           # SQLAlchemy engine & session management
-│   │   ├── models/             # 11 core SQLAlchemy tables + wishlist & reset tokens
-│   │   ├── routes/             # Auth, Products, Seller, Cart/Orders, AI, Admin, Reviews/Uploads
-│   │   ├── schemas/            # Pydantic request/response contracts
-│   │   ├── services/           # Validation, AI wrapper, serialization, seeding
-│   │   └── main.py             # FastAPI application entrypoint
-│   ├── alembic/                # Alembic migration scripts
-│   ├── tests/                  # Pytest integration suite
-│   ├── uploads/                # Local image upload directory
-│   ├── seed.py                 # Standalone DB seed CLI
-│   ├── requirements.txt
-│   └── .env.example
-├── ai_engine/
-│   ├── smart_pricing.py        # Rule-based pricing formula & safety floor clamping
-│   ├── buyer_matching.py       # M = 0.40C + 0.30L + 0.20Q + 0.10P matching engine
-│   └── sample_data.py          # Synthetic Ranchi demo sellers & buyer profiles
-├── docs/
-│   ├── architecture.md
-│   └── api_documentation.md
-├── package.json
-├── vite.config.ts              # Includes /api & /uploads dev proxy to FastAPI
-└── README.md
+â”œâ”€â”€ src/                        # Existing React + Vite frontend
+â”‚   â”œâ”€â”€ components/             # UI screens, dashboards, modals, logo, doodle bg
+â”‚   â”œâ”€â”€ services/
+â”‚   â”‚   â”œâ”€â”€ backendApi.ts       # REST API client + JWT session management
+â”‚   â”‚   â””â”€â”€ api.js              # Local unit-test contract helper
+â”‚   â”œâ”€â”€ utils/                  # Ranchi data, pricing rules & unit tests
+â”‚   â”œâ”€â”€ App.tsx
+â”‚   â””â”€â”€ main.tsx
+â”œâ”€â”€ backend/
+â”‚   â”œâ”€â”€ app/
+â”‚   â”‚   â”œâ”€â”€ core/               # Settings (.env) & JWT/Argon2 security
+â”‚   â”‚   â”œâ”€â”€ database/           # SQLAlchemy engine & session management
+â”‚   â”‚   â”œâ”€â”€ models/             # 11 core SQLAlchemy tables + wishlist & reset tokens
+â”‚   â”‚   â”œâ”€â”€ routes/             # Auth, Products, Seller, Cart/Orders, AI, Admin, Reviews/Uploads
+â”‚   â”‚   â”œâ”€â”€ schemas/            # Pydantic request/response contracts
+â”‚   â”‚   â”œâ”€â”€ services/           # Validation, AI wrapper, serialization, seeding
+â”‚   â”‚   â””â”€â”€ main.py             # FastAPI application entrypoint
+â”‚   â”œâ”€â”€ alembic/                # Alembic migration scripts
+â”‚   â”œâ”€â”€ tests/                  # Pytest integration suite
+â”‚   â”œâ”€â”€ uploads/                # Local image upload directory
+â”‚   â”œâ”€â”€ seed.py                 # Standalone DB seed CLI
+â”‚   â”œâ”€â”€ requirements.txt
+â”‚   â””â”€â”€ .env.example
+â”œâ”€â”€ ai_engine/
+â”‚   â”œâ”€â”€ smart_pricing.py        # Rule-based pricing formula & safety floor clamping
+â”‚   â”œâ”€â”€ buyer_matching.py       # M = 0.40C + 0.30L + 0.20Q + 0.10P matching engine
+â”‚   â””â”€â”€ sample_data.py          # Synthetic Ranchi demo sellers & buyer profiles
+â”œâ”€â”€ docs/
+â”‚   â”œâ”€â”€ architecture.md
+â”‚   â””â”€â”€ api_documentation.md
+â”œâ”€â”€ package.json
+â”œâ”€â”€ vite.config.ts              # Includes /api & /uploads dev proxy to FastAPI
+â””â”€â”€ README.md
 ```
 
 ---
@@ -136,7 +136,7 @@ npm run dev
 
 ---
 
-## 🚀 Deployment to Production
+## ðŸš€ Deployment to Production
 
 ### Frontend (Vercel) + Backend (Railway/Render)
 
@@ -175,7 +175,7 @@ npm run dev
 | **Seller (Verified)** | `upperbazar.textile@resellx.in` or `9934133409` | `Seller@ReSellX2026` | Upper Bazar Textile & Garment House |
 | **Admin** | `admin@resellx.in` | `Admin@ReSellX2026` | Configured via `SEED_ADMIN_*` env vars |
 
-> **Note:** Newly registered Seller accounts start with `verification_status = "pending"` and must be approved by an Admin inside the **Admin Dashboard → Sellers** tab before publishing products.
+> **Note:** Newly registered Seller accounts start with `verification_status = "pending"` and must be approved by an Admin inside the **Admin Dashboard â†’ Sellers** tab before publishing products.
 
 ---
 
@@ -211,3 +211,4 @@ npx tsx --test src/utils/pricingAndRules.test.ts
 - **PostgreSQL connection refused:** Verify PostgreSQL service is running and credentials in `backend/.env` match, or switch temporarily to `DATABASE_URL=sqlite:///./resellx_dev.db`.
 - **"Request failed (404)" on deployed site:** The backend is not deployed or `VITE_API_BASE_URL` environment variable is not set in Vercel. See [DEPLOYMENT.md](./DEPLOYMENT.md) for deployment instructions.
 - **CORS errors in production:** Ensure the backend's `CORS_ORIGINS` environment variable includes your Vercel frontend URL.
+
