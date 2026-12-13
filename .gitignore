@@ -32,3 +32,5 @@ backend/.venv/
 
 # Git objects
 .git/objects/
+# Local environment
+.env
