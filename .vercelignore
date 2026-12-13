@@ -1,0 +1,14 @@
+.aistudio
+backend
+ai_engine
+.pytest_cache
+.venv
+__pycache__
+*.pyc
+*.db
+.git
+node_modules
+.env
+.env.local
+uploads
+*.log
