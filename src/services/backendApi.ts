@@ -541,10 +541,12 @@ export const backendApi = {
     sort_by?: string;
     include_unavailable?: boolean;
   }) {
+    console.log('[DEBUG] listProducts called, offline mode:', isOfflineMode(), 'mock products count:', MOCK_PRODUCTS.length);
+    
     // Return mock products if in offline mode
     if (isOfflineMode()) {
-      console.log('[OFFLINE MODE] Returning mock products');
-      return Promise.resolve(MOCK_PRODUCTS);
+      console.log('[OFFLINE MODE] Returning', MOCK_PRODUCTS.length, 'mock products');
+      return Promise.resolve([...MOCK_PRODUCTS]);
     }
 
     try {
@@ -557,10 +559,11 @@ export const backendApi = {
         });
       }
       const qs = search.toString();
+      console.log('[DEBUG] Fetching products from backend:', `${API_BASE}/products${qs ? `?${qs}` : ''}`);
       return await request<BackendProduct[]>(`/products${qs ? `?${qs}` : ''}`);
     } catch (error) {
-      console.log('[OFFLINE FALLBACK] Backend unavailable, returning mock products', error);
-      return MOCK_PRODUCTS;
+      console.error('[OFFLINE FALLBACK] Backend unavailable, returning', MOCK_PRODUCTS.length, 'mock products. Error:', error);
+      return [...MOCK_PRODUCTS];
     }
   },
 
@@ -872,6 +875,7 @@ export const backendApi = {
     URL.revokeObjectURL(url);
   },
 };
+
 
 
 
