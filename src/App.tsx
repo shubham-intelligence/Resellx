@@ -3,7 +3,6 @@ import {
   AdminAnalyticsData,
   AdminDashboardMetrics,
   AdminUserRecord,
-  backendApi,
   BackendOrder,
   BackendProduct,
   BackendSellerProfile,
@@ -20,8 +19,10 @@ import {
   UserSession,
   VerificationStatus,
 } from './services/backendApi';
+import { api as backendApi } from './services/apiWrapper';
 import { Language, ThemeId } from './utils/pricingAndRules';
 import { DoodleBackground } from './components/DoodleBackground';
+import { DemoModeBanner } from './components/DemoModeBanner';
 import { EntryAuthScreen } from './components/EntryAuthScreen';
 import { PortalNavbar } from './components/PortalNavbar';
 import { BuyerStorefront } from './components/BuyerStorefront';
@@ -402,6 +403,11 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-slate-900 dark:text-slate-100">
+      {/* Show demo mode banner in production without backend */}
+      {!import.meta.env?.VITE_API_BASE_URL && import.meta.env?.MODE === 'production' && (
+        <DemoModeBanner />
+      )}
+      
       <DoodleBackground theme={theme} />
 
       {toastMsg && (

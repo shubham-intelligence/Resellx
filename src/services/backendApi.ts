@@ -3,6 +3,12 @@ import { ConditionGrade, InventoryAge, Language, ThemeId, UnitMode, UnitType } f
 const API_BASE =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || '/api';
 
+// Check if we should use mock backend (no VITE_API_BASE_URL in production)
+const USE_MOCK_BACKEND =
+  typeof import.meta !== 'undefined' &&
+  !import.meta.env?.VITE_API_BASE_URL &&
+  import.meta.env?.MODE === 'production';
+
 const TOKEN_KEY = 'resellx_jwt_token_v1';
 const SESSION_KEY = 'resellx_ranchi_session_v1';
 const PREFS_KEY = 'resellx_ranchi_prefs_v1';
@@ -352,6 +358,13 @@ export function saveStoredPreferences(prefs: Partial<AppPreferences>): AppPrefer
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  // Use mock backend if no backend URL is configured in production
+  if (USE_MOCK_BACKEND) {
+    console.log('[DEMO MODE] Using mock backend for:', path);
+    // Mock backend will be imported dynamically when needed
+    return Promise.reject(new Error('Mock backend handler not yet loaded'));
+  }
+
   const token = getStoredToken();
   const headers: Record<string, string> = {
     ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
