@@ -7,6 +7,12 @@ const API_BASE =
 const TOKEN_KEY = 'resellx_jwt_token_v1';
 const SESSION_KEY = 'resellx_ranchi_session_v1';
 const PREFS_KEY = 'resellx_ranchi_prefs_v1';
+const OFFLINE_MODE_KEY = 'resellx_offline_mode';
+
+// Helper to check if we're in offline mode
+function isOfflineMode(): boolean {
+  return localStorage.getItem(OFFLINE_MODE_KEY) === 'true';
+}
 
 export type UserRole = 'buyer' | 'seller' | 'admin';
 export type VerificationStatus = 'pending' | 'verified' | 'rejected';
@@ -535,16 +541,27 @@ export const backendApi = {
     sort_by?: string;
     include_unavailable?: boolean;
   }) {
-    const search = new URLSearchParams();
-    if (params) {
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') {
-          search.set(k, String(v));
-        }
-      });
+    // Return mock products if in offline mode
+    if (isOfflineMode()) {
+      console.log('[OFFLINE MODE] Returning mock products');
+      return Promise.resolve(MOCK_PRODUCTS);
     }
-    const qs = search.toString();
-    return request<BackendProduct[]>(`/products${qs ? `?${qs}` : ''}`);
+
+    try {
+      const search = new URLSearchParams();
+      if (params) {
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') {
+            search.set(k, String(v));
+          }
+        });
+      }
+      const qs = search.toString();
+      return await request<BackendProduct[]>(`/products${qs ? `?${qs}` : ''}`);
+    } catch (error) {
+      console.log('[OFFLINE FALLBACK] Backend unavailable, returning mock products', error);
+      return MOCK_PRODUCTS;
+    }
   },
 
   async getProduct(productId: string) {
@@ -598,7 +615,15 @@ export const backendApi = {
 
   // Cart & Wishlist
   async getCart() {
-    return request<CartState>('/cart');
+    if (isOfflineMode()) {
+      return Promise.resolve({ items: [], totalItems: 0, totalAmount: 0 });
+    }
+    try {
+      return await request<CartState>('/cart');
+    } catch (error) {
+      console.log('[OFFLINE] Cart unavailable, returning empty cart');
+      return { items: [], totalItems: 0, totalAmount: 0 };
+    }
   },
 
   async addToCart(productId: string, quantity = 1) {
@@ -620,7 +645,15 @@ export const backendApi = {
   },
 
   async getWishlist() {
-    return request<string[]>('/wishlist');
+    if (isOfflineMode()) {
+      return Promise.resolve([]);
+    }
+    try {
+      return await request<string[]>('/wishlist');
+    } catch (error) {
+      console.log('[OFFLINE] Wishlist unavailable, returning empty list');
+      return [];
+    }
   },
 
   async toggleWishlist(productId: string) {
@@ -839,4 +872,7 @@ export const backendApi = {
     URL.revokeObjectURL(url);
   },
 };
+
+
+
 
