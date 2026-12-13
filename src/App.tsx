@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import {
   AdminAnalyticsData,
   AdminDashboardMetrics,
@@ -92,6 +92,7 @@ export default function App() {
   const loadRoleData = useCallback(async (activeSession: UserSession) => {
     try {
       if (activeSession.role === 'buyer') {
+        console.log('[APP] Loading buyer data...');
         const [prodList, cartState, wishList, myOrders, recs] = await Promise.all([
           backendApi.listProducts(),
           backendApi.getCart(),
@@ -101,6 +102,7 @@ export default function App() {
             .getBuyerRecommendations(activeSession.locality || 'Lalpur', 'All Local Deals')
             .catch(() => ({ recommendations: [] })),
         ]);
+        console.log('[APP] Products loaded:', prodList.length, 'products');
         setProducts(prodList);
         setCart(cartState.items);
         setWishlist(wishList);
@@ -147,7 +149,7 @@ export default function App() {
       showToast(
         lang === 'en'
           ? 'Session expired. Please login again.'
-          : 'सत्र समाप्त हो गया है। कृपया पुनः लॉगिन करें।'
+          : 'à¤¸à¤¤à¥à¤° à¤¸à¤®à¤¾à¤ªà¥à¤¤ à¤¹à¥‹ à¤—à¤¯à¤¾ à¤¹à¥ˆà¥¤ à¤•à¥ƒà¤ªà¤¯à¤¾ à¤ªà¥à¤¨à¤ƒ à¤²à¥‰à¤—à¤¿à¤¨ à¤•à¤°à¥‡à¤‚à¥¤'
       );
     });
     return () => setUnauthorizedHandler(null);
@@ -231,7 +233,7 @@ export default function App() {
   const handleUpdateProfile = async (updates: Record<string, string | undefined>) => {
     const updated = await backendApi.updateProfile(updates);
     setSession(updated);
-    showToast(lang === 'en' ? 'Profile updated!' : 'प्रोफ़ाइल अपडेट हुई!');
+    showToast(lang === 'en' ? 'Profile updated!' : 'à¤ªà¥à¤°à¥‹à¤«à¤¼à¤¾à¤‡à¤² à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤¹à¥à¤ˆ!');
   };
 
   const handleSelectCategory = (cat: string) => {
@@ -252,7 +254,7 @@ export default function App() {
     try {
       const nextCart = await backendApi.addToCart(productId, 1);
       setCart(nextCart.items);
-      showToast(lang === 'en' ? 'Added to Cart' : 'कार्ट में जोड़ा गया');
+      showToast(lang === 'en' ? 'Added to Cart' : 'à¤•à¤¾à¤°à¥à¤Ÿ à¤®à¥‡à¤‚ à¤œà¥‹à¤¡à¤¼à¤¾ à¤—à¤¯à¤¾');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to add to cart.');
     }
@@ -300,7 +302,7 @@ export default function App() {
     showToast(
       lang === 'en'
         ? `Order ${firstId} placed!`
-        : `ऑर्डर ${firstId} सफलतापूर्वक किया गया!`
+        : `à¤‘à¤°à¥à¤¡à¤° ${firstId} à¤¸à¤«à¤²à¤¤à¤¾à¤ªà¥‚à¤°à¥à¤µà¤• à¤•à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾!`
     );
   };
 
@@ -314,7 +316,7 @@ export default function App() {
     showToast(
       lang === 'en'
         ? `Order ${orderId} cancelled.`
-        : `ऑर्डर ${orderId} रद्द किया गया।`
+        : `à¤‘à¤°à¥à¤¡à¤° ${orderId} à¤°à¤¦à¥à¤¦ à¤•à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾à¥¤`
     );
   };
 
@@ -324,7 +326,7 @@ export default function App() {
     showToast(
       lang === 'en'
         ? 'Product listed live!'
-        : 'नया उत्पाद लाइव सूचीबद्ध किया गया!'
+        : 'à¤¨à¤¯à¤¾ à¤‰à¤¤à¥à¤ªà¤¾à¤¦ à¤²à¤¾à¤‡à¤µ à¤¸à¥‚à¤šà¥€à¤¬à¤¦à¥à¤§ à¤•à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾!'
     );
   };
 
@@ -334,7 +336,7 @@ export default function App() {
   ) => {
     await backendApi.updateProduct(productId, input);
     if (session) await loadRoleData(session);
-    showToast(lang === 'en' ? 'Product updated!' : 'उत्पाद अपडेट किया गया!');
+    showToast(lang === 'en' ? 'Product updated!' : 'à¤‰à¤¤à¥à¤ªà¤¾à¤¦ à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤•à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾!');
   };
 
   const handleToggleProductStatus = async (
@@ -347,17 +349,17 @@ export default function App() {
       nextStatus === 'active'
         ? lang === 'en'
           ? 'Listing resumed!'
-          : 'लिस्टिंग सक्रिय की गई!'
+          : 'à¤²à¤¿à¤¸à¥à¤Ÿà¤¿à¤‚à¤— à¤¸à¤•à¥à¤°à¤¿à¤¯ à¤•à¥€ à¤—à¤ˆ!'
         : lang === 'en'
         ? 'Listing paused!'
-        : 'लिस्टिंग रोकी गई!'
+        : 'à¤²à¤¿à¤¸à¥à¤Ÿà¤¿à¤‚à¤— à¤°à¥‹à¤•à¥€ à¤—à¤ˆ!'
     );
   };
 
   const handleDeleteProduct = async (productId: string) => {
     await backendApi.deleteProduct(productId);
     if (session) await loadRoleData(session);
-    showToast(lang === 'en' ? 'Listing deleted.' : 'उत्पाद हटाया गया।');
+    showToast(lang === 'en' ? 'Listing deleted.' : 'à¤‰à¤¤à¥à¤ªà¤¾à¤¦ à¤¹à¤Ÿà¤¾à¤¯à¤¾ à¤—à¤¯à¤¾à¥¤');
   };
 
   const handleUpdateSellerOrderStatus = async (orderId: string, status: OrderStatus) => {
@@ -366,7 +368,7 @@ export default function App() {
     showToast(
       lang === 'en'
         ? `Order ${orderId} updated to ${status}`
-        : `ऑर्डर ${orderId} अपडेट किया गया (${status})`
+        : `à¤‘à¤°à¥à¤¡à¤° ${orderId} à¤…à¤ªà¤¡à¥‡à¤Ÿ à¤•à¤¿à¤¯à¤¾ à¤—à¤¯à¤¾ (${status})`
     );
   };
 
@@ -588,3 +590,4 @@ export default function App() {
     </div>
   );
 }
+
