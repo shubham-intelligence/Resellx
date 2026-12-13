@@ -14,8 +14,21 @@ backend/.venv/
 .pytest_cache/
 backend/uploads/*
 !backend/uploads/.gitkeep
+
 # AI Studio generated files
 .aistudio/
 
 # VS Code local settings
 .vscode/
+
+# Large image files from AI Studio
+public/assets/aistudio/
+*.webp
+*.png
+
+# Python virtual environment
+backend/.venv/
+.venv/
+
+# Git objects
+.git/objects/
